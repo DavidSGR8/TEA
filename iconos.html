@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Íconos de TEA</title>
-<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="tea-icono.svg" type="image/svg+xml">
 <style>
 body{margin:0;padding:24px 20px 40px;background:#101014;color:#EEEDF3;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 main{max-width:480px;margin:0 auto}
@@ -22,13 +22,13 @@ button{font:inherit;font-weight:600;min-height:46px;padding:0 18px;border:0;bord
 <main>
 <h1>Íconos de TEA</h1>
 <p>Esta página crea los dos íconos PNG que necesita la app. Toca cada botón para descargarlo y luego súbelos a GitHub junto con los demás archivos, sin cambiarles el nombre.</p>
-<div class="fila"><canvas id="c192" width="192" height="192"></canvas><div><strong>icon-192.png</strong><small>192 × 192 px</small></div><button data-t="192">Descargar</button></div>
-<div class="fila"><canvas id="c512" width="512" height="512"></canvas><div><strong>icon-512.png</strong><small>512 × 512 px</small></div><button data-t="512">Descargar</button></div>
+<div class="fila"><canvas id="c192" width="192" height="192"></canvas><div><strong>tea-icono-192.png</strong><small>192 × 192 px</small></div><button data-t="192">Descargar</button></div>
+<div class="fila"><canvas id="c512" width="512" height="512"></canvas><div><strong>tea-icono-512.png</strong><small>512 × 512 px</small></div><button data-t="512">Descargar</button></div>
 </main>
 <script>
 (function () {
   'use strict';
-  // El mismo dibujo que icon.svg. Si cambias uno, cambia también el otro.
+  // El mismo dibujo que tea-icono.svg. Si cambias uno, cambia también el otro.
   var SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">' +
     '<rect width="512" height="512" fill="#101014"/>' +
     '<path d="M181 306H331L363 365Q369 376 357 376H155Q143 376 149 365Z" fill="#2BFF88"/>' +
@@ -52,7 +52,7 @@ button{font:inherit;font-weight:600;min-height:46px;padding:0 18px;border:0;bord
     document.getElementById('c' + t).toBlob(function (blob) {
       var a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = 'icon-' + t + '.png';
+      a.download = 'tea-icono-' + t + '.png';
       document.body.appendChild(a);
       a.click();
       a.remove();

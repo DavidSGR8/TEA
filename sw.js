@@ -1,10 +1,11 @@
 /* TEA — service worker
    Guarda la app en el celular para que abra sin internet.
-   En cada actualización de la app hay que cambiar VERSION (igual que APP_VERSION en index.html). */
-const VERSION = '1.4.0';
+   En cada actualización de la app hay que cambiar VERSION (igual que APP_VERSION en index.html).
+   Si cambia el dibujo del ícono, sus archivos deben llevar un NOMBRE nuevo: Chrome no vuelve a descargar un ícono con el mismo nombre. */
+const VERSION = '1.4.1';
 const CACHE = 'pactos-' + VERSION;
 const BASE = ['./', './index.html', './manifest.json'];
-const EXTRA = ['./icon.svg', './icon-192.png', './icon-512.png'];
+const EXTRA = ['./tea-icono.svg', './tea-icono-192.png', './tea-icono-512.png'];
 
 self.addEventListener('install', function (ev) {
   ev.waitUntil((async function () {
