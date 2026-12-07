@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Íconos de Pactos</title>
+<title>Íconos de TEA</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
 body{margin:0;padding:24px 20px 40px;background:#101014;color:#EEEDF3;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
@@ -20,7 +20,7 @@ button{font:inherit;font-weight:600;min-height:46px;padding:0 18px;border:0;bord
 </head>
 <body>
 <main>
-<h1>Íconos de Pactos</h1>
+<h1>Íconos de TEA</h1>
 <p>Esta página crea los dos íconos PNG que necesita la app. Toca cada botón para descargarlo y luego súbelos a GitHub junto con los demás archivos, sin cambiarles el nombre.</p>
 <div class="fila"><canvas id="c192" width="192" height="192"></canvas><div><strong>icon-192.png</strong><small>192 × 192 px</small></div><button data-t="192">Descargar</button></div>
 <div class="fila"><canvas id="c512" width="512" height="512"></canvas><div><strong>icon-512.png</strong><small>512 × 512 px</small></div><button data-t="512">Descargar</button></div>
@@ -31,9 +31,12 @@ button{font:inherit;font-weight:600;min-height:46px;padding:0 18px;border:0;bord
   // El mismo dibujo que icon.svg. Si cambias uno, cambia también el otro.
   var SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">' +
     '<rect width="512" height="512" fill="#101014"/>' +
-    '<circle cx="256" cy="256" r="118" fill="none" stroke="#2A2935" stroke-width="40"/>' +
-    '<circle cx="256" cy="256" r="118" fill="none" stroke="#A99BE6" stroke-width="40" stroke-linecap="round" stroke-dasharray="556 742" transform="rotate(-90 256 256)"/>' +
-    '<circle cx="256" cy="256" r="30" fill="#A99BE6"/></svg>';
+    '<path d="M181 306H331L363 365Q369 376 357 376H155Q143 376 149 365Z" fill="#2BFF88"/>' +
+    '<path d="M222 118V206L140 366Q132 384 152 384H360Q380 384 372 366L290 206V118M204 118H308" fill="none" stroke="#E9E9F2" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<circle cx="242" cy="272" r="13" fill="#2BFF88"/>' +
+    '<circle cx="273" cy="244" r="9" fill="#2BFF88"/>' +
+    '<circle cx="256" cy="188" r="7" fill="#2BFF88"/>' +
+    '</svg>';
   var img = new Image();
   img.onload = function () {
     [192, 512].forEach(function (t) {

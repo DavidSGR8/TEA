@@ -83,6 +83,11 @@ h1,h2,h3,p,dl,dd{margin:0}
 .c span{width:24px;height:24px;border-radius:50%;border:1.5px solid #77748A}
 .c.x span{border-style:dashed}
 .c.on span{background:var(--cc,var(--acento));border:1.5px solid var(--cc,var(--acento))}
+.c.b span{display:flex;align-items:center;justify-content:center;color:#15131C}
+.cmas{width:40px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--tenue)}
+.est.e0{color:var(--tenue)}
+.est.e1{color:var(--texto)}
+.est.e2{color:var(--cc,var(--acento-texto));font-weight:600}
 .centro{display:flex;justify-content:center;margin-top:22px}
 .pacto-nota{flex-basis:100%;display:flex;align-items:flex-start;gap:8px;text-align:left;min-height:36px;margin:-4px 0 8px;padding:6px 0 6px 18px;font-size:13px;line-height:1.4;color:#C9C7D3}
 .pacto-nota svg{flex:none;margin-top:2px;color:var(--tenue)}
@@ -105,7 +110,7 @@ h1,h2,h3,p,dl,dd{margin:0}
 .bp-in{pointer-events:auto;max-width:496px;margin:0 auto;background:var(--sup2);border:1px solid var(--borde);border-radius:18px;padding:4px 8px 10px 14px;box-shadow:0 10px 28px rgba(0,0,0,.55)}
 .bp-cab{display:flex;align-items:center;gap:8px}
 .bp-nom{flex:1;min-width:0;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.bp-b{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding-right:6px}
+.bp-b{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding-right:6px}
 .bp-b .btn{background:#30303B;padding:4px 8px;font-size:14px;min-height:44px;line-height:1.15}
 .bp-nota{padding:0 6px 4px 0}
 
@@ -154,6 +159,24 @@ textarea::placeholder{color:#7C7A86}
 .barra-c{position:relative;min-height:44px;padding:8px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px}
 .barra-c span:first-child{display:flex;align-items:center;gap:8px;font-weight:600;min-width:0;overflow-wrap:anywhere}
 .barra-c b{font-weight:700}
+
+/* Detalles */
+.det-dias{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:18px}
+.det-dia{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:78px;padding:8px 0 10px;border-radius:12px;border:1.5px solid transparent}
+.det-dia.hoy{border-color:var(--borde)}
+.det-dia.on,.det-sin.on{border-color:var(--cc);background:var(--sup2)}
+.det-dia:disabled{opacity:.3;cursor:default}
+.det-l{font-size:12px;color:var(--tenue)}
+.det-n{font-size:15px;font-weight:600}
+.det-dia.vacio .det-n{color:var(--tenue);font-weight:500}
+.det-p{display:flex;align-items:center;gap:3px;min-height:9px}
+.det-p i{display:block;width:7px;height:7px;border-radius:50%;background:var(--cc)}
+.det-p b{font-size:12px;line-height:1;color:var(--cc)}
+.det-sin{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;margin-top:10px;padding:0 14px;border-radius:12px;border:1.5px dashed var(--borde);font-size:14px}
+.det-ayuda{margin-top:14px}
+.det-mover{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;font-size:13px;color:var(--acento-texto)}
+.det-pie{display:flex;align-items:flex-start;gap:8px;margin:22px 0 4px;padding:10px 12px;border-radius:12px;background:var(--fondo);font-size:12px;color:var(--tenue)}
+.det-pie svg{flex:none;margin-top:1px}
 
 /* Pendientes */
 .t-nueva{display:flex;gap:8px;margin-top:8px}
@@ -285,11 +308,12 @@ input[type="text"]::placeholder{color:#7C7A86}
    ===================================================================== */
 
 /* ---------- 1. Constantes ---------- */
-const APP_VERSION = '1.2.1';      // versión de la app (debe coincidir con sw.js)
-const VERSION_DATOS = 3;          // versión del formato de los datos guardados
+const APP_VERSION = '1.4.0';      // versión de la app (debe coincidir con sw.js)
+const VERSION_DATOS = 4;          // versión del formato de los datos guardados
 const CLAVE = 'pactos.datos';
 const FONDO = '#101014';
-const MAX_VECES = 14;
+const MAX_VECES = 14;       // tope del ideal por semana
+const MAX_REGISTRO = 30;    // tope de veces registradas en una semana (contando las extra con +)
 const MAX_SEMANAS = 520;
 const MAX_NOTA = 500;
 const MAX_TAREA = 200;
@@ -315,6 +339,9 @@ const ICO = {
   mas: svg('<path d="M12 5v14M5 12h14"/>', 18),
   x: svg('<path d="M6 6l12 12M18 6L6 18"/>', 20),
   nota: svg('<path d="M4 20h4L19 9l-4-4L4 16v4z"/>', 14),
+  reloj: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
+  masVez: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+  masMini: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
   check: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
 };
 
@@ -400,6 +427,13 @@ const MIGRACIONES = {
     if (!Array.isArray(d.tareas)) d.tareas = [];
     d.version = 3;
     return d;
+  },
+  /* v3 -> v4 (app 1.4.0): cada pacto guarda el día de la semana de cada vez marcada.
+     Lo marcado antes de esta versión no tiene día ("Sin día"). */
+  3: function (d) {
+    if (Array.isArray(d.pactos)) d.pactos.forEach(function (p) { if (esObj(p) && !esObj(p.dias)) p.dias = {}; });
+    d.version = 4;
+    return d;
   }
 };
 
@@ -448,7 +482,7 @@ function sanear(d) {
     const registros = {};
     if (esObj(p.registros)) Object.keys(p.registros).forEach(function (k) {
       if (!esIso(k)) return;
-      const n = ent(p.registros[k], 0, MAX_VECES, 0);
+      const n = ent(p.registros[k], 0, MAX_REGISTRO, 0);
       if (n > 0) registros[aLunes(k)] = n;
     });
     const notas = {};
@@ -456,6 +490,13 @@ function sanear(d) {
       if (!esIso(k) || typeof p.notas[k] !== 'string') return;
       const t = p.notas[k].trim().slice(0, MAX_NOTA);
       if (t) notas[aLunes(k)] = t;
+    });
+    const dias = {};
+    if (esObj(p.dias)) Object.keys(p.dias).forEach(function (k) {
+      if (!esIso(k) || !Array.isArray(p.dias[k])) return;
+      const w = aLunes(k), n = registros[w] || 0;
+      const a = p.dias[k].slice(0, n).map(function (x) { return (typeof x === 'number' && x >= 0 && x <= 6 && x % 1 === 0) ? x : null; });
+      if (a.some(function (x) { return x !== null; })) dias[w] = a;
     });
     let cat = String(p.categoriaId || '');
     if (!idsCat[cat]) {
@@ -475,7 +516,7 @@ function sanear(d) {
         motivo: esObj(p.cierre) && p.cierre.motivo === 'fin' ? 'fin' : 'manual'
       } : null,
       creado: esIso(p.creado) ? p.creado : hoyIso(),
-      periodos: periodos, metas: metas, registros: registros, notas: notas
+      periodos: periodos, metas: metas, registros: registros, notas: notas, dias: dias
     });
   });
   const idsTarea = {};
@@ -547,7 +588,19 @@ function metaEn(p, w) {
   for (let i = 0; i < p.metas.length; i++) if (p.metas[i].desde <= w) m = p.metas[i];
   return m;
 }
-function cuenta(p, w) { return Math.min(p.registros[w] || 0, metaEn(p, w).ideal); }
+/* Veces registradas en la semana (puede pasar del ideal: lo de más se suma con el botón +) */
+function cuenta(p, w) { return p.registros[w] || 0; }
+/* Día de la semana de cada vez marcada (0 = lunes … 6 = domingo; null = sin día). Siempre tantas como veces. */
+function diasDe(p, w) {
+  const n = cuenta(p, w), a = ((p.dias || {})[w] || []).slice(0, n);
+  while (a.length < n) a.push(null);
+  return a;
+}
+function guardarDias(p, w, a) {
+  if (!p.dias) p.dias = {};
+  if (a.some(function (x) { return x !== null; })) p.dias[w] = a; else delete p.dias[w];
+}
+function diaHoy() { return (new Date().getDay() + 6) % 7; }
 function metaTxt(m) { return m.min === m.ideal ? plural(m.min, 'vez', 'veces') : m.min + '–' + m.ideal + ' veces'; }
 
 /* Avance de una semana. El porcentaje se basa en los mínimos; lo demás es "extra". */
@@ -700,12 +753,15 @@ function htmlFilaPacto(p, w) {
   const m = metaEn(p, w), c = cuenta(p, w), cat = buscarCat(p.categoriaId), abierto = estado.exp === p.id;
   const nota = (p.notas || {})[w];
   let circ = '';
-  for (let k = 0; k < m.ideal; k++) {
-    const on = k < c;
-    circ += '<button class="c' + (on ? ' on' : '') + (k >= m.min ? ' x' : '') + '" data-a="marca" data-id="' + esc(p.id) + '" data-k="' + k + '" aria-pressed="' + on + '" aria-label="' +
-      esc((on ? 'Destachar' : 'Tachar') + ' vez ' + (k + 1) + ' de ' + p.nombre) + '"><span></span></button>';
+  const total = Math.max(m.ideal, c);
+  for (let k = 0; k < total; k++) {
+    const on = k < c, extra = k >= m.ideal;
+    circ += '<button class="c' + (on ? ' on' : '') + (k >= m.min ? ' x' : '') + (extra ? ' b' : '') + '" data-a="marca" data-id="' + esc(p.id) + '" data-k="' + k + '" aria-pressed="' + on + '" aria-label="' +
+      esc((on ? 'Destachar' : 'Tachar') + ' vez ' + (k + 1) + ' de ' + p.nombre + (extra ? ' (más de lo ideal)' : '')) + '"><span>' + (extra ? ICO.masMini : '') + '</span></button>';
   }
-  const meta = metaTxt(m) + ' · ' + plural(c, 'hecha', 'hechas') + (p.estado === 'archivado' ? ' · archivado' : '');
+  if (c < MAX_REGISTRO) circ += '<button class="cmas" data-a="mas-vez" data-id="' + esc(p.id) + '" aria-label="' + esc('Sumar una vez más a ' + p.nombre) + '">' + ICO.masVez + '</button>';
+  const est = c === 0 ? ['e0', 'No empezado'] : c >= m.min ? ['e2', 'Completado'] : ['e1', 'En progreso'];
+  const meta = metaTxt(m) + ' · <span class="est ' + est[0] + '">' + est[1] + '</span>' + (p.estado === 'archivado' ? ' · archivado' : '');
   return '<div class="pacto' + (abierto ? ' sel' : '') + '" style="--cc:' + (cat ? cat.color : '#E9E9F2') + '">' +
     '<button class="pacto-info" data-a="opc" data-id="' + esc(p.id) + '" aria-expanded="' + abierto + '">' +
     '<span class="punto" style="background:' + (cat ? cat.color : '#E9E9F2') + '"></span>' +
@@ -755,6 +811,7 @@ function pintarBarraPacto() {
   $bp.innerHTML = '<div class="bp"><div class="bp-in"><div class="bp-cab"><span class="bp-nom">' + esc(p.nombre) +
     '</span><button class="icono" data-a="des" aria-label="Cerrar opciones">' + ICO.x + '</button></div>' +
     '<div class="bp-b"><button class="btn" data-a="nota" data-id="' + esc(p.id) + '">Nota</button>' +
+    '<button class="btn" data-a="detalles" data-id="' + esc(p.id) + '">Detalles</button>' +
     (archivado ? '' : '<button class="btn" data-a="editar" data-id="' + esc(p.id) + '">Editar</button>' +
       '<button class="btn" data-a="cerrar-exp" data-id="' + esc(p.id) + '">Cerrar experimento</button>') + '</div>' +
     (archivado ? '<p class="nota bp-nota">Este pacto está en el Archivo. Desde ahí puedes reactivarlo.</p>' : '') +
@@ -1103,10 +1160,6 @@ function camposDuracion(st) {
     '<button class="chip-b" data-a="dur" data-v="1" aria-pressed="' + st.dur + '">Con duración</button></div>' +
     (st.dur ? '<div class="fila"><span>Semanas</span>' + paso('semanas', st.semanas, 'semanas') + '</div>' : '');
 }
-/* Al bajar el ideal, lo ya tachado no puede pasar del nuevo tope */
-function recortar(p, desde, ideal) {
-  Object.keys(p.registros).forEach(function (w) { if (w >= desde && p.registros[w] > ideal) p.registros[w] = ideal; });
-}
 
 /* --- Pacto: nuevo, editar o reactivar --- */
 function abrirPacto(modo, id) {
@@ -1133,7 +1186,7 @@ function abrirPacto(modo, id) {
         return '<button class="chip-b" data-a="cat" data-id="' + esc(c.id) + '" aria-pressed="' + (st.cat === c.id) + '"><span class="punto" style="background:' + c.color + '"></span>' + esc(c.nombre) + '</button>';
       }).join('') + '<button class="chip-b" data-a="cat-nueva">' + ICO.mas + 'Nueva</button></div></div>';
       h += '<div class="campo"><span class="etq">Meta por semana</span>' + camposMeta(st) +
-        '<p class="nota">Con el mínimo ya cuenta como cumplido. Si mínimo e ideal son iguales, es una meta fija.' +
+        '<p class="nota">Al llegar al mínimo queda «Completado». Si mínimo e ideal son iguales, es una meta fija. Si haces más que el ideal, usa el + junto a los círculos.' +
         (st.modo === 'editar' ? ' Si cambias la meta, aplica desde esta semana; las anteriores conservan la suya.' : '') + '</p></div>';
       h += '<div class="campo"><span class="etq">Duración</span>' + camposDuracion(st) + '</div>';
       h += '<div class="campo"><span class="etq">Semana de inicio</span><div class="paso ancho"><button data-a="menos" data-c="inicio" aria-label="Semana anterior">‹</button>' +
@@ -1174,14 +1227,12 @@ function abrirPacto(modo, id) {
               const desde = up.inicio > hoy ? up.inicio : hoy;
               p.metas = p.metas.filter(function (m) { return m.desde < desde; });
               p.metas.push({ desde: desde, min: st.min, ideal: st.ideal });
-              recortar(p, desde, st.ideal);
             }
           } else {
             p.periodos.push({ inicio: st.inicio, semanas: st.dur ? st.semanas : null, fin: null });
             p.periodos.sort(function (a, b) { return a.inicio < b.inicio ? -1 : a.inicio > b.inicio ? 1 : 0; });
             p.metas = p.metas.filter(function (m) { return m.desde < st.inicio; });
             p.metas.push({ desde: st.inicio, min: st.min, ideal: st.ideal });
-            recortar(p, st.inicio, st.ideal);
             p.estado = 'activo'; p.cierre = null;
             msg = 'Pacto reactivado';
           }
@@ -1235,6 +1286,76 @@ function abrirNota(id) {
           cerrarHoja(function () { repintar(); aviso('Nota borrada'); });
         });
       }
+    }
+  });
+}
+
+/* --- Detalles: en qué día de la semana se hizo cada vez (solo el día) --- */
+const DIAS_LETRA = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
+const DIAS_NOMBRE = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
+function abrirDetalles(id) {
+  const p = buscarPacto(id), w = estado.semana;
+  if (!p) return;
+  const cat = buscarCat(p.categoriaId);
+  abrirHoja({
+    estado: { origen: null },   // día elegido para mover: 0…6, o 'x' para "Sin día"
+    html: function (st) {
+      const dias = diasDe(p, w), cuantos = [0, 0, 0, 0, 0, 0, 0];
+      let sin = 0;
+      dias.forEach(function (d) { if (d === null) sin++; else cuantos[d]++; });
+      const actual = w === semanaHoy(), hoyI = diaHoy();
+      const puntos = function (n) {
+        if (n > 3) return '<b>' + n + '</b>';
+        let r = ''; for (let k = 0; k < n; k++) r += '<i></i>';
+        return r;
+      };
+      let h = cabHoja('Detalles') + '<p class="resumen">' + esc(p.nombre) + ' · ' + etiquetaSemana(w) + '</p>';
+      if (!dias.length) {
+        h += '<p class="nota det-ayuda">Aún no has marcado esta actividad en esta semana.</p>';
+      } else {
+        h += '<div class="det-dias" style="--cc:' + (cat ? cat.color : '#E9E9F2') + '">';
+        for (let i = 0; i < 7; i++) {
+          const fecha = deIso(w); fecha.setDate(fecha.getDate() + i);
+          const futuro = actual && i > hoyI;
+          const bloqueado = futuro && st.origen !== null;
+          h += '<button class="det-dia' + (cuantos[i] ? '' : ' vacio') + (actual && i === hoyI ? ' hoy' : '') + (st.origen === i ? ' on' : '') + '" data-a="det-dia" data-i="' + i + '"' +
+            (bloqueado ? ' disabled' : '') + ' aria-pressed="' + (st.origen === i) + '" aria-label="' + DIAS_NOMBRE[i] + ' ' + fecha.getDate() + ': ' + plural(cuantos[i], 'vez', 'veces') + '">' +
+            '<span class="det-l">' + DIAS_LETRA[i] + '</span><span class="det-n">' + fecha.getDate() + '</span><span class="det-p">' + puntos(cuantos[i]) + '</span></button>';
+        }
+        h += '</div>';
+        if (sin) h += '<button class="det-sin' + (st.origen === 'x' ? ' on' : '') + '" data-a="det-dia" data-i="x" aria-pressed="' + (st.origen === 'x') + '" style="--cc:' + (cat ? cat.color : '#E9E9F2') + '">' +
+          '<span>Sin día</span><span class="det-p">' + puntos(sin) + '</span></button>';
+        if (st.origen === null) {
+          h += '<p class="nota det-ayuda">' + (sin ? 'Para asignar o cambiar un día, toca un día marcado (o «Sin día») y luego el día correcto.' : '¿Lo hiciste otro día? Toca un día marcado y luego el día correcto.') + '</p>';
+        } else {
+          h += '<div class="det-mover"><span>Toca el día al que quieres moverlo.</span><button class="btn btn-gris btn-ch" data-a="det-cancelar">Cancelar</button></div>';
+        }
+      }
+      h += '<div class="det-pie">' + ICO.reloj + '<span>Se guarda solo el día, tomado del reloj del celular. Funciona sin internet y sin calendarios.</span></div>';
+      return h;
+    },
+    acciones: {
+      'det-dia': function (st, b, h) {
+        const i = b.dataset.i === 'x' ? 'x' : +b.dataset.i;
+        const dias = diasDe(p, w);
+        const tiene = function (d) { return dias.indexOf(d === 'x' ? null : d) !== -1; };
+        if (st.origen === null) {                      // primer toque: elegir qué día mover
+          if (tiene(i)) { st.origen = i; h.pintar(); }
+          return;
+        }
+        if (st.origen === i) { st.origen = null; h.pintar(); return; }   // tocar el mismo día cancela
+        if (i === 'x') return;                         // no se puede mover a "Sin día"
+        if (w === semanaHoy() && i > diaHoy()) return; // ni a un día que aún no llega
+        const j = dias.indexOf(st.origen === 'x' ? null : st.origen);
+        if (j === -1) { st.origen = null; h.pintar(); return; }
+        dias[j] = i;
+        guardarDias(p, w, dias);
+        persistir();
+        st.origen = null;
+        h.pintar();
+        aviso('Movido al ' + DIAS_NOMBRE[i]);
+      },
+      'det-cancelar': function (st, b, h) { st.origen = null; h.pintar(); }
     }
   });
 }
@@ -1360,7 +1481,6 @@ function abrirCierre(id) {
           p.periodos.push({ inicio: ini, semanas: st.dur ? st.semanas : null, fin: null });
           p.metas = p.metas.filter(function (x) { return x.desde < ini; });
           p.metas.push({ desde: ini, min: st.min, ideal: st.ideal });
-          recortar(p, ini, st.ideal);
           msg = 'Nuevo periodo desde el ' + fechaCorta(ini);
         } else {
           if (f !== null && hoy >= f) p.cierre = { fecha: hoyIso(), motivo: 'fin' };
@@ -1470,17 +1590,18 @@ const ACC = {
   marca: function (b) {
     const p = buscarPacto(b.dataset.id);
     if (!p) return;
-    const w = estado.semana, m = metaEn(p, w), c = cuenta(p, w);
-    const n = +b.dataset.k < c ? c - 1 : c + 1;      // tocar uno tachado lo destacha; uno vacío suma una vez
-    if (n <= 0) delete p.registros[w]; else p.registros[w] = Math.min(n, m.ideal);
-    if (estado.exp && estado.exp !== p.id) estado.exp = null;
-    persistir(); render();
-    if (navigator.vibrate) { try { navigator.vibrate(8); } catch (e) {} }
+    const c = cuenta(p, estado.semana);
+    cambiarVeces(p, +b.dataset.k < c ? -1 : 1);       // tocar uno tachado lo destacha; uno vacío suma una vez
+  },
+  'mas-vez': function (b) {
+    const p = buscarPacto(b.dataset.id);
+    if (p) cambiarVeces(p, 1);                         // el + suma una vez (también por encima del ideal)
   },
   opc: function (b) { estado.exp = estado.exp === b.dataset.id ? null : b.dataset.id; render(); },
   sel: function (b) { estado.sel = estado.sel === b.dataset.id ? null : b.dataset.id; render(); },
   des: function () { estado.exp = null; render(); },
   nota: function (b) { abrirNota(b.dataset.id); },
+  detalles: function (b) { abrirDetalles(b.dataset.id); },
   arriba: function () { window.scrollTo({ top: 0, behavior: 'smooth' }); },
   nuevo: function () { abrirPacto('nuevo', null); },
   editar: function (b) { abrirPacto('editar', b.dataset.id); },
@@ -1513,6 +1634,18 @@ const ACC = {
   },
   ajustes: function () { abrirAjustes(); }
 };
+function cambiarVeces(p, delta) {
+  const w = estado.semana, antes = cuenta(p, w), n = lim(antes + delta, 0, MAX_REGISTRO);
+  if (n === antes) return;
+  const dias = diasDe(p, w);
+  if (n > antes) dias.push(w === semanaHoy() ? diaHoy() : null);   // el día sale del reloj del celular
+  else dias.pop();                                                // al destachar se quita la última vez marcada
+  if (n === 0) delete p.registros[w]; else p.registros[w] = n;
+  guardarDias(p, w, dias);
+  if (estado.exp && estado.exp !== p.id) estado.exp = null;
+  persistir(); render();
+  if (navigator.vibrate) { try { navigator.vibrate(8); } catch (e) {} }
+}
 function irSemana(w) {
   estado.semana = w;
   const p = estado.exp ? buscarPacto(estado.exp) : null;
