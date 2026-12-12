@@ -296,7 +296,7 @@ input[type="text"]::placeholder{color:#7C7A86}
 </div></nav>
 <div id="capas"></div>
 <div id="avisos" role="status" aria-live="polite"></div>
-<input type="file" id="archivo" accept="application/json,.json" hidden>
+<input type="file" id="archivo" accept="application/json,.json,text/plain,.txt" hidden>
 
 <script>
 (function () {
@@ -308,7 +308,7 @@ input[type="text"]::placeholder{color:#7C7A86}
    ===================================================================== */
 
 /* ---------- 1. Constantes ---------- */
-const APP_VERSION = '1.4.1';      // versión de la app (debe coincidir con sw.js)
+const APP_VERSION = '1.5.0';      // versión de la app (debe coincidir con sw.js)
 const VERSION_DATOS = 4;          // versión del formato de los datos guardados
 const CLAVE = 'pactos.datos';
 const FONDO = '#101014';
@@ -1523,7 +1523,8 @@ function abrirAjustes() {
         return '<button class="aj-cat" data-a="cat-editar" data-id="' + esc(c.id) + '"><span class="punto" style="background:' + c.color + '"></span><span class="aj-cat-n">' + esc(c.nombre) + '</span><span class="aj-cat-c">' + plural(n, 'pacto', 'pactos') + '</span>' + ICO.der + '</button>';
       }).join('') + '<div class="aj-b"><button class="btn btn-gris btn-ch" data-a="cat-nueva">' + ICO.mas + 'Nueva categoría</button></div></section>';
       h += '<section class="aj"><h3>Respaldo</h3><p class="nota">Tus datos viven solo en este celular. Exporta un respaldo de vez en cuando y guárdalo en un lugar seguro.</p>' +
-        '<div class="aj-b"><button class="btn btn-gris btn-ch" data-a="exportar">Exportar datos</button><button class="btn btn-gris btn-ch" data-a="importar">Importar datos</button></div></section>';
+        '<div class="aj-b"><button class="btn btn-pri btn-ch" data-a="drive">Enviar a Drive</button><button class="btn btn-gris btn-ch" data-a="exportar">Descargar archivo</button><button class="btn btn-gris btn-ch" data-a="importar">Importar datos</button></div>' +
+        '<p class="nota" style="margin-top:10px">«Enviar a Drive» abre el menú Compartir: elige Drive, la carpeta TEA y Guardar. Claude puede leer ese archivo para ayudarte con el seguimiento y la planeación. Para recuperar tus datos, usa «Importar datos» y elige el archivo (también desde Drive).</p></section>';
       h += '<p class="nota aj-v">TEA ' + APP_VERSION + ' · datos v' + VERSION_DATOS + '</p>';
       return h;
     },
@@ -1531,22 +1532,92 @@ function abrirAjustes() {
       color: function (st, b) { datos.ajustes[b.dataset.k] = b.dataset.c; persistir(); aplicarAcento(); repintar(); },
       'cat-nueva': function () { abrirCategoria(null, null); },
       'cat-editar': function (st, b) { abrirCategoria(b.dataset.id, null); },
-      exportar: exportar,
+      exportar: function () { exportar(); },
+      drive: function () { enviarDrive(); },
       importar: function () { $archivo.click(); }
     }
   });
 }
 
+/* ---------- Respaldo: archivo de datos (también lo lee Claude para el seguimiento y la planeación) ---------- */
+const LEEME = 'Archivo de datos de TEA (Tiny Experiments App), la app de David para registrar pactos semanales, ' +
+  'inspirada en el libro «Microexperimentos» (Tiny Experiments) de Anne-Laure Le Cunff. ' +
+  '«resumen» describe la semana actual en lenguaje simple. El resto son los datos completos (sirven también para importarlos en la app): ' +
+  'cada semana se identifica por la fecha de su lunes (AAAA-MM-DD); pactos[].metas = mínimo e ideal de veces por semana, vigentes desde una semana; ' +
+  'pactos[].registros = veces hechas en cada semana; pactos[].dias = día de cada vez (0 lunes … 6 domingo, null = sin día); ' +
+  'pactos[].notas = nota de cada semana; pactos[].periodos = semanas en que el pacto está activo (semanas null = sin fecha de fin); ' +
+  'pactos[].estado «archivado» = pausado o terminado; tareas = lista de pendientes sin fechas. ' +
+  'Un pacto se considera completado en una semana al llegar a su mínimo; lo que pasa del mínimo es extra. No hay días planificados: solo se registra el día en que se hizo.';
+
+function resumenSemana() {
+  const w = semanaHoy();
+  const pactos = datos.pactos.filter(function (p) { return activoEn(p, w); }).map(function (p) {
+    const m = metaEn(p, w), c = cuenta(p, w), cat = buscarCat(p.categoriaId);
+    const dias = diasDe(p, w).map(function (d) { return d === null ? 'sin día' : DIAS_NOMBRE[d]; });
+    const r = {
+      nombre: p.nombre,
+      categoria: cat ? cat.nombre : '',
+      meta: m.min === m.ideal ? m.min + ' veces por semana (fija)' : 'de ' + m.min + ' a ' + m.ideal + ' veces por semana',
+      vecesEstaSemana: c,
+      estado: c === 0 ? 'No empezado' : c >= m.min ? 'Completado' : 'En progreso',
+      dias: dias
+    };
+    const up = ultimo(p), f = finPeriodo(up);
+    if (f !== null) r.ultimaSemanaDelExperimento = f;
+    if ((p.notas || {})[w]) r.nota = p.notas[w];
+    if (p.estado === 'archivado') r.archivado = true;
+    return r;
+  });
+  return {
+    hoy: hoyIso() + ' (' + DIAS_NOMBRE[diaHoy()] + ')',
+    semanaActual: etiquetaSemana(w) + ' (lunes ' + w + ')',
+    pactos: pactos,
+    pendientes: datos.tareas.filter(function (t) { return !t.hecho; }).map(function (t) { return t.texto; }),
+    pactosEnArchivo: datos.pactos.filter(function (p) { return p.estado === 'archivado'; }).length
+  };
+}
+function textoRespaldo() {
+  return JSON.stringify(Object.assign({ app: 'pactos', nombreApp: 'TEA', version: VERSION_DATOS, versionApp: APP_VERSION,
+    exportado: new Date().toISOString(), leeme: LEEME, resumen: resumenSemana() }, datos), null, 2);
+}
+function descargar(cuerpo) {
+  const url = URL.createObjectURL(new Blob([cuerpo], { type: 'application/json' }));
+  const a = document.createElement('a');
+  a.href = url; a.download = 'tea-datos-' + hoyIso() + '.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+}
 function exportar() {
-  try {
-    const cuerpo = JSON.stringify(Object.assign({ app: 'pactos', exportado: new Date().toISOString() }, datos), null, 2);
-    const url = URL.createObjectURL(new Blob([cuerpo], { type: 'application/json' }));
-    const a = document.createElement('a');
-    a.href = url; a.download = 'tea-respaldo-' + hoyIso() + '.json';
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
-    aviso('Respaldo descargado');
-  } catch (e) { aviso('No se pudo crear el respaldo.'); }
+  try { descargar(textoRespaldo()); aviso('Archivo descargado'); }
+  catch (e) { aviso('No se pudo crear el respaldo.'); }
+}
+/* Enviar a Drive: abre el menú Compartir de Android con el archivo. Allí se elige Drive y la carpeta. */
+function enviarDrive() {
+  let cuerpo;
+  try { cuerpo = textoRespaldo(); } catch (e) { aviso('No se pudo crear el respaldo.'); return; }
+  const base = 'tea-datos-' + hoyIso();
+  let archivo = null;
+  if (navigator.canShare && navigator.share && typeof File === 'function') {
+    // Chrome no siempre deja compartir .json; si no, se comparte el mismo contenido como .txt
+    [[base + '.json', 'application/json'], [base + '.txt', 'text/plain']].some(function (o) {
+      try {
+        const f = new File([cuerpo], o[0], { type: o[1] });
+        if (navigator.canShare({ files: [f] })) { archivo = f; return true; }
+      } catch (e) {}
+      return false;
+    });
+  }
+  if (!archivo) {
+    try { descargar(cuerpo); aviso('Aquí no se puede compartir; se descargó el archivo. Súbelo a Drive desde Descargas.'); }
+    catch (e) { aviso('No se pudo crear el respaldo.'); }
+    return;
+  }
+  navigator.share({ files: [archivo], title: 'Datos de TEA' }).then(function () {
+    aviso('Listo. En Drive elige la carpeta TEA y toca Guardar.');
+  }).catch(function (e) {
+    if (e && e.name === 'AbortError') return;   // la persona cerró el menú Compartir
+    aviso('No se pudo compartir. Prueba «Descargar archivo».');
+  });
 }
 
 $archivo.addEventListener('change', function () {
