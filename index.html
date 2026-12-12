@@ -308,7 +308,7 @@ input[type="text"]::placeholder{color:#7C7A86}
    ===================================================================== */
 
 /* ---------- 1. Constantes ---------- */
-const APP_VERSION = '1.5.0';      // versión de la app (debe coincidir con sw.js)
+const APP_VERSION = '1.5.1';      // versión de la app (debe coincidir con sw.js)
 const VERSION_DATOS = 4;          // versión del formato de los datos guardados
 const CLAVE = 'pactos.datos';
 const FONDO = '#101014';
@@ -1595,17 +1595,14 @@ function exportar() {
 function enviarDrive() {
   let cuerpo;
   try { cuerpo = textoRespaldo(); } catch (e) { aviso('No se pudo crear el respaldo.'); return; }
-  const base = 'tea-datos-' + hoyIso();
+  // Chrome solo deja compartir algunos tipos de archivo: .json no está permitido y .txt sí.
+  // (Su canShare() dice que sí a todo; el rechazo llega después, al compartir.) Por eso va siempre como .txt.
   let archivo = null;
   if (navigator.canShare && navigator.share && typeof File === 'function') {
-    // Chrome no siempre deja compartir .json; si no, se comparte el mismo contenido como .txt
-    [[base + '.json', 'application/json'], [base + '.txt', 'text/plain']].some(function (o) {
-      try {
-        const f = new File([cuerpo], o[0], { type: o[1] });
-        if (navigator.canShare({ files: [f] })) { archivo = f; return true; }
-      } catch (e) {}
-      return false;
-    });
+    try {
+      const f = new File([cuerpo], 'tea-datos-' + hoyIso() + '.txt', { type: 'text/plain' });
+      if (navigator.canShare({ files: [f] })) archivo = f;
+    } catch (e) {}
   }
   if (!archivo) {
     try { descargar(cuerpo); aviso('Aquí no se puede compartir; se descargó el archivo. Súbelo a Drive desde Descargas.'); }
@@ -1616,7 +1613,8 @@ function enviarDrive() {
     aviso('Listo. En Drive elige la carpeta TEA y toca Guardar.');
   }).catch(function (e) {
     if (e && e.name === 'AbortError') return;   // la persona cerró el menú Compartir
-    aviso('No se pudo compartir. Prueba «Descargar archivo».');
+    try { descargar(cuerpo); aviso('No se pudo compartir; se descargó el archivo. Súbelo a Drive desde Descargas.'); }
+    catch (e2) { aviso('No se pudo compartir ni descargar el archivo.'); }
   });
 }
 
